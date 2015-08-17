@@ -11,5 +11,6 @@ In der Konsole, in der der Rails-Server gestartet wurde, erscheint folgende Meld
 
 # Behebung
 Es muss ein Secret-Token wie folgt erstellt und gesetzt werden:
+
 1. In das eScience-Verzeichnis wechseln
 2. `bundle exec rake generate_secret_token` ausführen

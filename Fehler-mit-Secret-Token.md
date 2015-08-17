@@ -11,13 +11,5 @@ In der Konsole, in der der Rails-Server gestartet wurde, erscheint folgende Meld
 
 # Behebung
 Es muss ein Secret-Token wie folgt erstellt und gesetzt werden:
-1. `rake secret` (das Generieren dauert etwas)
-2. Anlegen von **secret_token.rb** im Verzeichnis **config/initializers/** mit folgendem Inhalt:
-3.
-
- ```ruby
- # 128-Zeichen-langer Secret-Token in Single-Quotes
- RedmineApp::Application.config.secret_token = 'ec79b5ee...'
- ```
-
-Die Datei *secret_token.rb* steht in *.gitignore* und wird daher beim nächsten Commit in das Git-Repository ignoriert.
+1. In das eScience-Verzeichnis wechseln
+2. `bundle exec rake generate_secret_token` ausführen

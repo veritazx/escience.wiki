@@ -3,12 +3,12 @@ Auf dieser Seite wird die Installation von eScience und dessen Abhängigkeiten b
 * **Debian** (`SMP Debian 3.16.7-ckt11-1+deb8u3 (2015-08-04) x86_64 GNU/Linux`)
 * **Ruby 2.2.1** (`ruby 2.2.1p85 (2015-02-26 revision 49769) [x86_64-linux]`)
 * **eScience** mit dem Commit [**424f6bd**](https://github.com/veritazx/escience/commit/424f6bddf845f8e43403c3dfd77e908cfdbc6f71)
-* **MySQL** als DBMS in der Production-Umgebung (und Sqlite3 in der Development-Umgebung wird hier nicht näher beschrieben)
+* **MySQL** als DBMS in der Production-Umgebung (Sqlite3 in der Development-Umgebung wird hier nicht näher beschrieben)
 
 # Bekannte Fehler bei der Installation
-* Es werden zwei Diff-Patches benötigt um a) im Gemfile den mysql-Adapter nutzen zu können und b) ohne Login die Seite als anonymmer Benutzer aufrufen zu können.
-* Ein Login als admin ist nach der Installations **nicht** möglich und endet in einem HTTP 500 Internal Server Error.
-* Rails mit `rails console` aufzurufen, führt zu einem Fehler: *cannot load such file -- test/unit/testcase (LoadError)*
+* Es werden zwei Diff-Patches benötigt um a) im Gemfile den mysql2-Adapter nutzen zu können und b) ohne Login die Seite als anonymmer Benutzer aufrufen zu können.
+* Ein Login als admin ist nach der Installation **nicht** möglich und endet in einem HTTP 500 Internal Server Error.
+* Rails mit `rails console` aufzurufen führt zu einem Fehler: *cannot load such file -- test/unit/testcase (LoadError)*
 
 # Vorbereitung
 ## Laufende TCP-Server beenden
@@ -105,14 +105,14 @@ Die Installation erfolgt nach dem Artikel [How To Install Ruby on Rails on an De
 * `gem install rake`
 * `gem install mysql2`
 
-# Git Repository klonen
+# Git-Repository klonen
 Mit `git clone https://github.com/veritazx/escience.git` wird das vollständige Repository geklont.
 Danach sollte die aktuelle Verzeichnisstruktur wie folgt aussehen:
 ```
 $ ls
 escience Gemfile.diff user.rb.diff
 ```
-Jetzt muss in das escience Verzeichnis gewechselt und auf den gewünschten Commit rückgesetzt werden:
+Jetzt muss in das **escience**-Verzeichnis gewechselt und auf den gewünschten Commit rückgesetzt werden:
 ```
 $ cd escience
 $ git reset --hard 424f6bddf845f8e43403c3dfd77e908cfdbc6f71
@@ -131,7 +131,7 @@ Wir befinden uns im **escience**-Verzeichnis (mit den Unterverzeichnissen *app*,
 * git apply ../Gemfile.diff
 * git apply ../user.rb.diff
 
-Der erste Patch ist dafür da, dass der mysql-Adapter für Active Record genutzt werden kann. Der zweite Patch dient dafür, dass ein anonymer Benutzer erstellt werden kann (für den Besuch der Plattform ohne sich eingeloggt zu haben). Er setzt beim anonymen Benutzer zusätzlich `:confirm => true`, sonst würde er Constraints verletzen.
+Der erste Patch ist dafür da, dass der mysql2-Adapter für Active Record genutzt werden kann. Der zweite Patch dient dazu, dass ein anonymer Benutzer erstellt werden kann (für den Besuch der Plattform ohne sich eingeloggt zu haben). Er setzt beim anonymen Benutzer zusätzlich `:confirm => true`, sonst würde er Constraints verletzen.
 
 # Datenbank anlegen
 Für die Production-Umgebung (Ruby on Rails unterscheidet u. a. zwischen Development- und Production-Umgebung) nutzen wir den MySQL-Adapter für ActiveRecord. Dazu legen wir eine leere Datenbank an und den Benutzer **escience**, der alle Rechte für diese Datenbank besitzt. Das root-Passwort ist, wenn nicht anders vergeben, **test**.
@@ -147,7 +147,7 @@ Im Unterverzeichnis **config** befindet sich die Datei **database.yml.example**.
 ```
 $ cp config/database.yml.example config/database.yml
 ```
-Wichtig sind für diese Installation die Umgebungen **Production** und **Development**. Für **Production** nehmen wir den MySQL-Adapter. In einem beliebigen Text-Editor, bspw. der Editor von Midnight Commander, wird **database.yml** wie folgt angepasst:
+Wichtig sind für diese Installation die Umgebungen **Production** und **Development**. Für **Production** nehmen wir den MySQL2-Adapter. In einem beliebigen Text-Editor, bspw. der Editor von Midnight Commander, wird **database.yml** wie folgt angepasst:
 ```YAML
 production:
   adapter: mysql2
@@ -165,12 +165,12 @@ Manchmal ist es hilfreich, den selben Adapter auch für die **development** Umge
 * `bundle install`
 * `bundle exec rake generate_secret_token`
 
-# Tabellen und der Datenbank erstellen und mit intialen Werten füllen
-Die Standardumgebung ist **development**. Wenn der DB-Adapter für **development** nicht der selbe, wie für **production** ist, sollte bei folgenden Schritten explizit immer **production** als Umgebung angegeben werden. Durch folgende Rake-Tasks wird die DB befüllt:
+# Tabellen erstellen und mit initialen Werten füllen
+Die Standardumgebung ist **development**. Wenn der DB-Adapter für **development** nicht der selbe ist, wie für **production**, sollte bei folgenden Schritten explizit immer **production** als Umgebung angegeben werden. Durch folgende Rake-Tasks wird die DB befüllt:
 
 * `rake db:migrate RAILS_ENV="production"` (Redmine-Tabellen anlegen)
 * `rake db:migrate_plugins RAILS_ENV="production"` (eScience-Tabellen und Spalten anlegen)
-* `rake db:seed RAILS_ENV="production"` (mit intialen Werten befüllen)
+* `rake db:seed RAILS_ENV="production"` (mit initialen Werten befüllen)
 
 Danach sollten die Tabellen angelegt und mit den Werten befüllt worden sein:
 ```
@@ -198,7 +198,7 @@ Enter password:
 ```
 
 # Privates Projekt für den Admin anlegen
-Unter Windows funktioniert die Installation von eScience nur, wenn für den Admin ein privates Projekt manuell angelegt wird. Da sich `rails console` nicht starten lässt, muss das Projekt manuell in die DB eingetragen werden. Welche Werte dabei für die Spalten **lft** und **rgt** zu vergeben sind, ist mir nicht bekannt. Sie sind angeblich für das Sortieren von Projekten und die Bilden Hierarchie in Redmine zuständig.
+Unter Windows funktioniert die Installation von eScience nur, wenn für den Admin ein privates Projekt manuell angelegt wird. Da sich `rails console` nicht starten lässt, muss das Projekt manuell in die DB eingetragen werden. Welche Werte dabei für die Spalten **lft** und **rgt** zu vergeben sind, ist mir nicht bekannt. Sie sind angeblich für das Sortieren von Projekten und das Bilden der Projekthierarchie in Redmine zuständig.
 
 ```
 $ mysql -u escience -p escience -e "insert into projects (name, description, is_public, is_private_project, lft, rgt) values('admin', 'admin', 0, 1, 2, 2);"

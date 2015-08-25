@@ -203,7 +203,7 @@ $ rails console
 > proj = Project.new(:name => "admin", :is_public => false, :is_private_project => true)
 > proj.identifier = Project.next_identifier
 > proj.save!
-> admin.provate_project = proj
+> admin.private_project = proj
 > admin.save!
 ```
 Eine Active-Record-Objekt, hier `admin` und `proj`, kann mit `obj.valid?` geprüft werden, ob es alle Constraints erfüllt. Falls `false` zurückgegeben wird, dann können mit `obj.errors.messages` die Fehlernachrichten abgefragt werden. Kommt bspw. ` => {:confirm=>["must be accepted"]}`, dann kann entsprechend darauf reagiert werden, indem `admin.confirm = true` gesetzt wird.

@@ -220,4 +220,4 @@ Der Login für den Administrator ist:
 * **admin@example.net** (Benutzername)
 * **admin** (Passwort)
 
-Ist ein Zugriff ausschließlich über die Konsole verfügbar, d. h. eine GUI ist nicht vorhanden, kann Lynx als konsolenbasierten Browser genutzt werden. Installiert wird Lynx über `sudo apt-get install lynx`. Der Aufruf erfolgt mit `lynx 127.0.0.1:3000`. Mit den Pfeiltasten kann zu den Login-Feldern navigiert und mit der rechten Pfeiltaste das Login abgeschickt werden.
+Ist ein Zugriff ausschließlich über die Konsole verfügbar, d. h. eine GUI ist nicht vorhanden, kann Lynx als konsolenbasierter Browser genutzt werden. Installiert wird Lynx über `sudo apt-get install lynx`. Der Aufruf erfolgt mit `lynx 127.0.0.1:3000`. Mit den Pfeiltasten kann zu den Login-Feldern navigiert und mit der rechten Pfeiltaste das Login abgeschickt werden.

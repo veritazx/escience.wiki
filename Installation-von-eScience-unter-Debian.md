@@ -1,14 +1,12 @@
 Auf dieser Seite wird die Installation von eScience und dessen Abhängigkeiten beschrieben. Verwendet wird:
 
 * **Debian** (`SMP Debian 3.16.7-ckt11-1+deb8u3 (2015-08-04) x86_64 GNU/Linux`)
-* **Ruby 2.2.1** (`ruby 2.2.1p85 (2015-02-26 revision 49769) [x86_64-linux]`)
+* **Ruby 2.1.1** (`ruby 2.1.1p76 (2014-02-24 revision 45161) [x86_64-linux]`)
 * **eScience** mit dem Commit [**424f6bd**](https://github.com/veritazx/escience/commit/424f6bddf845f8e43403c3dfd77e908cfdbc6f71)
 * **MySQL** als DBMS in der Production-Umgebung (Sqlite3 in der Development-Umgebung wird hier nicht näher beschrieben)
 
 # Bekannte Fehler bei der Installation
 * Es werden zwei Diff-Patches benötigt um a) im Gemfile den mysql2-Adapter nutzen zu können und b) ohne Login die Seite als anonymmer Benutzer aufrufen zu können.
-* Ein Login als admin ist nach der Installation **nicht** möglich und endet in einem HTTP 500 Internal Server Error.
-* Rails mit `rails console` aufzurufen führt zu einem Fehler: *cannot load such file -- test/unit/testcase (LoadError)*
 
 # Vorbereitung
 ## Laufende TCP-Server beenden
@@ -88,17 +86,17 @@ index 702c711..5b3f64b 100755
 * Installation des MySQL-Servers mit `sudo apt-get install mysql-server`. Als root-Passwort ist **test** zu wählen (sollte später geändert werden)
 * `sudo apt-get install libmysqlclient-dev`
 
-# Installation des Ruby Version Managers (RVM) und Ruby 2.2.1
+# Installation des Ruby Version Managers (RVM) und Ruby 2.1.1
 Die Installation erfolgt nach dem Artikel [How To Install Ruby on Rails on an Debian 7.0 (Wheezy) VPS using RVM](https://www.digitalocean.com/community/tutorials/how-to-install-ruby-on-rails-on-an-debian-7-0-wheezy-vps-using-rvm):
 
 * `gpg2 --keyserver hkp://keys.gnupg.net --recv-keys D39DC0E3`
 * `curl -L get.rvm.io | bash -s stable`
 * `source ~/.rvm/scripts/rvm`
 * `rvm requirements`
-* `rvm install 2.2.1`
+* `rvm install 2.1.1`
 
 # Installation der Ruby Gems
-* `rvm 2.2.1`
+* `rvm 2.1.1`
 * `gem update`
 * `gem install bundler`
 * `gem install rails`
@@ -198,22 +196,28 @@ Enter password:
 ```
 
 # Privates Projekt für den Admin anlegen
-Unter Windows funktioniert die Installation von eScience nur, wenn für den Admin ein privates Projekt manuell angelegt wird. Da sich `rails console` nicht starten lässt, muss das Projekt manuell in die DB eingetragen werden. Welche Werte dabei für die Spalten **lft** und **rgt** zu vergeben sind, ist mir nicht bekannt. Sie sind angeblich für das Sortieren von Projekten und das Bilden der Projekthierarchie in Redmine zuständig.
-
+Jeder Benutzer braucht anscheinend ein privates Projekt, was nicht durch den Task `db:seed` erstellt wird. Wir nutzen hierfür die Rails-Conole, um ein neues Projekt anzulegen und dem Admin zuzuweisen:
 ```
-$ mysql -u escience -p escience -e "insert into projects (name, description, is_public, is_private_project, lft, rgt) values('admin', 'admin', 0, 1, 2, 2);"
-$ mysql -u escience -p escience -e "update users set private_project_id = (select id from projects where name='admin') where users.login='admin';"
+$ rails console
+> admin = User.first
+> proj = Project.new(:name => "admin", :is_public => false, :is_private_project => true)
+> proj.identifier = Project.next_identifier
+> proj.save!
+> admin.provate_project = proj
+> admin.save!
 ```
+Eine Active-Record-Objekt, hier `admin` und `proj`, kann mit `obj.valid?` geprüft werden, ob es alle Constraints erfüllt. Falls `false` zurückgegeben wird, dann können mit `obj.errors.messages` die Fehlernachrichten abgefragt werden. Kommt bspw. ` => {:confirm=>["must be accepted"]}`, dann kann entsprechend darauf reagiert werden, indem `admin.confirm = true` gesetzt wird.
 
 # Starten des Servers
 Gestartet wird der Server über:
 ```
 $ rails server -p 3000 -b 127.0.0.1 -e production
 ```
-Danach ist er über [http://127.0.0.1:3000](http://127.0.0.1:3000) aufrufbar.
+Danach ist er über [http://127.0.0.1:3000](http://127.0.0.1:3000) aufrufbar. Es wird der thin-Webserver gestartet. Für den Produktivbetrieb ist auch ein Apache-Server mit Passenger-Modul zu empfehlen.
+
 Der Login für den Administrator ist:
 
 * **admin@example.net** (Benutzername)
 * **admin** (Passwort)
 
-Leider kommt es an dieser Stelle zu einem HTTP 500 -- Internal Server Error: *ActionView::Template::Error (undefined method `name' for nil:NilClass):...*
+Ist ein Zugriff ausschließlich über die Konsole verfügbar, d. h. eine GUI ist nicht vorhanden, kann Lynx als konsolenbasierten Browser genutzt werden. Installiert wird Lynx über `sudo apt-get install lynx`. Der Aufruf erfolgt mit `lynx 127.0.0.1:3000`. Mit den Pfeiltasten kann zu den Login-Feldern navigiert und mit der rechten Pfeiltaste das Login abgeschickt werden.

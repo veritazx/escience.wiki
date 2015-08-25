@@ -7,6 +7,11 @@ Auf dieser Seite wird die Installation von eScience und dessen Abhängigkeiten b
 
 # Bekannte Fehler bei der Installation
 * Es werden zwei Diff-Patches benötigt um a) im Gemfile den mysql2-Adapter nutzen zu können und b) ohne Login die Seite als anonymmer Benutzer aufrufen zu können.
+* Die Methode `User.create_private_project` stammt aus dem social-Plugin (`./plugins/redmine_social/lib/redmine_social/patch_user.rb`). Beim Ausführen kommt die Fehlermeldung *Validation failed: member_roles is invalid*. Das liegt an folgenden zwei Zeilen in der Methode:
+```Ruby
+m = Member.new(:user_id => user.id, :project => prj, :role_ids => [Setting.plugin_redmine_social['private_project_default_role_id']])
+```
+Dabei gibt hier `Setting.plugin_redmine_social['private_project_default_role_id']` den Wert `4` zurück. Eine `Role` mit dieser ID existiert jedoch nicht: `Role.find(4)` resultiert in *Couldn't find Role with id=4*.
 
 # Vorbereitung
 ## Laufende TCP-Server beenden
@@ -200,6 +205,13 @@ Jeder Benutzer braucht anscheinend ein privates Projekt, was nicht durch den Tas
 ```
 $ rails console
 > admin = User.first
+```
+Aufgrund eines Fehlers bei den `Role`s, kann leider das private Projekt nicht wie folgt angelegt werden:
+```
+> admin.create_private_project
+```
+Stattdessen legen wir das Projekt wie folgt an (das dazugehörige `Member`-Objekt wird allerdings nicht angelegt)
+```
 > proj = Project.new(:name => "admin", :is_public => false, :is_private_project => true)
 > proj.identifier = Project.next_identifier
 > proj.save!

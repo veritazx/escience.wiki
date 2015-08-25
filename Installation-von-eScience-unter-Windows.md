@@ -80,13 +80,40 @@ Docsplit wird benutzt, um aus Exel-Sheets Thumbnails (gepatchte Attachment#rende
 16. **Secret Token generieren**
  * In das eScience-Verzeichnis wechseln
  * `bundle exec rake generate_secret_token`
-17. **Entwickler-Datenbank einrichten**
- * [Download](https://v45905.1blu.de/public.php?service=files&t=e080f9c8dbf4bdfa7eb91f9b26a8b20d) sqlite3-Datenbank
- * In das Projekt-Verzeichnis von eScience kopieren
-18. **Datenbanken konfigurieren**
- * Im verzeichnis **config** die Datei **database.yml** anpassen.
- * Falls die Datei nicht vorhanden ist, sollte sie angelegt und entsprechend **database.yml.example** angepasst werden.
-19. **eScience starten**
- * In das eScience-Verzeichnis wechseln
+17. **Datenbank erstellen**
+ * Starten des MySQL-Servers
+ * Anlegen der DB **escience**: `mysql -u root -p -e "create database escience character set utf8"`
+ * Anlegen des Benutzers **escience**: `mysql -u root -p -e "grant all privileges on escience.* to 'escience'@'localhost' identified by 'test'"`
+ * Danach sollte sich der Benutzer **escience** mit dem Passwort **test** auf der Datenbank **escience** verbinden können.
+18. Datenbank in eScience konfigurieren
+ * Im Unterverzeichnis **config** befindet sich die Datei **database.yml.example**. Sie muss kopiert und angepasst werden: `copy config\database.yml.example config\database.yml`
+ * Für die Production-Umgebung sollte die Konfiguration wie folgt angepasst werden:
+  ```YAML
+  development:
+    adapter: mysql2
+    database: escience
+    host: localhost
+    username: escience
+    password: "test"
+    encoding: utf8
+  ```
+19. **Tabellen anlegen und mit Werte befüllen**
+ * `rake db:migrate RAILS_ENV="production"` (Redmine-Tabellen anlegen)
+ * `rake db:migrate_plugins RAILS_ENV="production"` (eScience-Tabellen und Spalten anlegen)
+ * `rake db:seed RAILS_ENV="production"` (mit initialen Werten befüllen)
+20. **Privates Projekt für den Admin anlegen**
+ * Das Anlegen erfolgt über die Konsole
+  ```
+  $ rails console
+  > admin = User.first
+  > proj = Project.new(:name => "admin", :is_public => false, :is_private_project => true)
+  > proj.identifier = Project.next_identifier
+  > proj.save!
+  > admin.private_project = proj
+  > admin.save!
+  ```
+ * Eine Active-Record-Objekt, hier `admin` und `proj`, kann mit `obj.valid?` geprüft werden, ob es alle Constraints erfüllt. Falls `false` zurückgegeben wird, dann können mit `obj.errors.messages` die Fehlernachrichten abgefragt werden. Kommt bspw. ` => {:confirm=>["must be accepted"]}`, dann kann entsprechend darauf reagiert werden, indem `admin.confirm = true` gesetzt wird.
+21. **eScience starten**
  * `rails s -p 3000 -b 127.0.0.1` startet eScience auf dem Port 3000
  * Im Browser kann die Plattform unter [http://127.0.0.1:3000](http://127.0.0.1:3000) aufgerufen werden
+ * Der Login für den Administrator ist **admin@example.net** (Login) und **admin** (Passwort)

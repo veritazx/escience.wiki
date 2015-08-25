@@ -10,6 +10,7 @@ Auf dieser Seite wird die Installation von eScience und dessen Abhängigkeiten b
 * Die Methode `User.create_private_project` stammt aus dem social-Plugin (`./plugins/redmine_social/lib/redmine_social/patch_user.rb`). Beim Ausführen kommt die Fehlermeldung *Validation failed: member_roles is invalid*. Das liegt an folgenden zwei Zeilen in der Methode:
 ```Ruby
 m = Member.new(:user_id => user.id, :project => prj, :role_ids => [Setting.plugin_redmine_social['private_project_default_role_id']])
+m.save!
 ```
 Dabei gibt hier `Setting.plugin_redmine_social['private_project_default_role_id']` den Wert `4` zurück. Eine `Role` mit dieser ID existiert jedoch nicht: `Role.find(4)` resultiert in *Couldn't find Role with id=4*.
 

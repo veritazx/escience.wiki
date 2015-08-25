@@ -8,6 +8,7 @@ Auf dieser Seite wird die Installation von eScience und dessen Abhängigkeiten b
 # Bekannte Fehler bei der Installation
 * Es werden zwei Diff-Patches benötigt um a) im Gemfile den mysql-Adapter nutzen zu können und b) ohne Login die Seite als anonymmer Benutzer aufrufen zu können.
 * Ein Login als admin ist nach der Installations **nicht** möglich und endet in einem HTTP 500 Internal Server Error.
+* Rails mit `rails console` aufzurufen, führt zu einem Fehler: *cannot load such file -- test/unit/testcase (LoadError)*
 
 # Vorbereitung
 ## Laufende TCP-Server beenden
@@ -159,3 +160,60 @@ production:
 Hier wird die zuvor erstellte Datenbank **escience** und der Benutzer **escience** mit dem Passwort **test** referenziert. Das Passwort bezieht sich auf den Benutzer **escience** und nicht auf **root**!
 
 Manchmal ist es hilfreich, den selben Adapter auch für die **development** Umgebung zu nutzen, weil dort die Logs ausführlicher sind.
+
+# eScience installieren
+* `bundle install`
+* `bundle exec rake generate_secret_token`
+
+# Tabellen und der Datenbank erstellen und mit intialen Werten füllen
+Die Standardumgebung ist **development**. Wenn der DB-Adapter für **development** nicht der selbe, wie für **production** ist, sollte bei folgenden Schritten explizit immer **production** als Umgebung angegeben werden. Durch folgende Rake-Tasks wird die DB befüllt:
+
+* `rake db:migrate RAILS_ENV="production"` (Redmine-Tabellen anlegen)
+* `rake db:migrate_plugins RAILS_ENV="production"` (eScience-Tabellen und Spalten anlegen)
+* `rake db:seed RAILS_ENV="production"` (mit intialen Werten befüllen)
+
+Danach sollten die Tabellen angelegt und mit den Werten befüllt worden sein:
+```
+$ mysql -u escience -p escience -e "show tables"
+Enter password:
++-------------------------------------+
+| Tables_in_escience                  |
++-------------------------------------+
+| ads                                 |
+| albums                              |
+| appointments                        |
+| attachments                         |
+| auth_sources                        |
+| boards                              |
+| ...                                 |
+```
+```
+$ mysql -u escience -p escience -e "select login from users"
+Enter password:
++-------+
+| login |
++-------+
+| admin |
++-------+
+```
+
+# Privates Projekt für den Admin anlegen
+Unter Windows funktioniert die Installation von eScience nur, wenn für den Admin ein privates Projekt manuell angelegt wird. Da sich `rails console` nicht starten lässt, muss das Projekt manuell in die DB eingetragen werden. Welche Werte dabei für die Spalten **lft** und **rgt** zu vergeben sind, ist mir nicht bekannt. Sie sind angeblich für das Sortieren von Projekten und die Bilden Hierarchie in Redmine zuständig.
+
+```
+$ mysql -u escience -p escience -e "insert into projects (name, description, is_public, is_private_project, lft, rgt) values('admin', 'admin', 0, 1, 2, 2);"
+$ mysql -u escience -p escience -e "update users set private_project_id = (select id from projects where name='admin') where users.login='admin';"
+```
+
+# Starten des Servers
+Gestartet wird der Server über:
+```
+$ rails server -p 3000 -b 127.0.0.1 -e production
+```
+Danach ist er über [http://127.0.0.1:3000](http://127.0.0.1:3000) aufrufbar.
+Der Login für den Administrator ist:
+
+* **admin@example.net** (Benutzername)
+* **admin** (Passwort)
+
+Leider kommt es an dieser Stelle zu einem HTTP 500 -- Internal Server Error: *ActionView::Template::Error (undefined method `name' for nil:NilClass):...*

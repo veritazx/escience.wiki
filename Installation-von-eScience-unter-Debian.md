@@ -128,7 +128,6 @@ In der Datei ***app/models/user.rb*** muss folgende Zeile geändert werden:
 # anonymous_user = AnonymousUser.create(:lastname => 'Anonymous', :firstname => '', :mail => '', :login => '', :status => 0)
 # Neue Zeile:
 anonymous_user = AnonymousUser.create(:lastname => 'Anonymous', :firstname => '', :mail => '', :login => '', :confirm => true, :status => 0)
-anonymous_user = AnonymousUser.create(:lastname => 'Anonymous', :firstname => '', :mail => '', :login => '', :confirm => true, :status => 0)
 ```
 Die Änderung dient dazu, dass ein anonymer Benutzer erstellt werden kann (für den Besuch der Plattform ohne sich eingeloggt zu haben). Er setzt beim anonymen Benutzer zusätzlich `:confirm => true`, sonst würde er Constraints verletzen.
 

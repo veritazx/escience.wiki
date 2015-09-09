@@ -220,7 +220,7 @@ Gestartet wird der Server über:
 ```
 $ rails server -p 3000 -b 127.0.0.1 -e production
 ```
-Danach ist er über [http://127.0.0.1:3000](http://127.0.0.1:3000) aufrufbar. Es wird der thin-Webserver gestartet. Für den Produktivbetrieb ist auch ein Apache-Server mit Passenger-Modul zu empfehlen.
+Danach ist er über [http://127.0.0.1:3000](http://127.0.0.1:3000) aufrufbar. Es wird der thin-Webserver gestartet. Für den Produktivbetrieb ist auch ein Apache-Server mit Passenger-Modul zu empfehlen (Anleitung unter [[Apache2 und Passenger unter Debian installieren]]).
 
 Der Login für den Administrator ist:
 

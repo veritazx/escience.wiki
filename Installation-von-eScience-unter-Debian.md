@@ -27,7 +27,7 @@ $ kill 2206
 ```
 
 ## Benötigte Patch-Dateien erstellen
-Im **aktuellen Verzeichnis** sind zwei Dateien **Gemfile.diff** und **user.rb.diff** anzulegen.
+Im **aktuellen Verzeichnis** ist die Datei **Gemfile.diff** anzulegen.
 
 Inhalt von **Gemfile.diff**:
 ```Diff
@@ -64,23 +64,7 @@ index 8d30289..ca875fc 100644
    gem "rdoc", ">= 2.4.2"
 
 ```
-Inhalt von **user.rb.diff**:
-```Diff
-diff --git a/app/models/user.rb b/app/models/user.rb
-index 702c711..5b3f64b 100755
---- a/app/models/user.rb
-+++ b/app/models/user.rb
-@@ -666,7 +666,7 @@ class User < Principal
-   def self.anonymous
-     anonymous_user = AnonymousUser.find(:first)
-     if anonymous_user.nil?
--      anonymous_user = AnonymousUser.create(:lastname => 'Anonymous', :firstname => '', :mail => '', :login => '', :status => 0)
-+      anonymous_user = AnonymousUser.create(:lastname => 'Anonymous', :firstname => '', :mail => '', :login => '', :confirm => true, :status => 0)
-       raise 'Unable to create the anonymous user.' if anonymous_user.new_record?
-     end
-     anonymous_user
-
-```
+Zu beachten ist, dass die letzte Zeile eine Leerzeile sein muss.
 
 # Installation benötigter Pakete
 * `sudo apt-get update`
@@ -129,13 +113,24 @@ config     doc    Gemfile  lib       public    script
 config.ru  extra  log      Rakefile  test
 ```
 
-# Patches installieren
-Wir befinden uns im **escience**-Verzeichnis (mit den Unterverzeichnissen *app*, *config*, *db*, etc.). Im übergeordneten Verzeichnis haben wir zuvor zwei Patches (.diff-Dateien) angelegt, die wir wie folgt installieren:
+# Patch installieren
+Wir befinden uns im **escience**-Verzeichnis (mit den Unterverzeichnissen *app*, *config*, *db*, etc.). Im übergeordneten Verzeichnis haben wir ein Patch (.diff-Datei) angelegt, die wir wie folgt installieren:
 
 * git apply ../Gemfile.diff
-* git apply ../user.rb.diff
 
-Der erste Patch ist dafür da, dass der mysql2-Adapter für Active Record genutzt werden kann. Der zweite Patch dient dazu, dass ein anonymer Benutzer erstellt werden kann (für den Besuch der Plattform ohne sich eingeloggt zu haben). Er setzt beim anonymen Benutzer zusätzlich `:confirm => true`, sonst würde er Constraints verletzen.
+Der Patch ist dafür da, dass der mysql2-Adapter für Active Record genutzt werden kann.
+
+# Anonymen Benutzer ermöglichen
+In der Datei ***app/models/user.rb*** muss folgende Zeile geändert werden:
+```ruby
+# Zeilennummer 669 (gezählt wird ab Zeile 1), Klasse User, Methode self.anonymous
+# Alte Zeile:
+# anonymous_user = AnonymousUser.create(:lastname => 'Anonymous', :firstname => '', :mail => '', :login => '', :status => 0)
+# Neue Zeile:
+anonymous_user = AnonymousUser.create(:lastname => 'Anonymous', :firstname => '', :mail => '', :login => '', :confirm => true, :status => 0)
+anonymous_user = AnonymousUser.create(:lastname => 'Anonymous', :firstname => '', :mail => '', :login => '', :confirm => true, :status => 0)
+```
+Die Änderung dient dazu, dass ein anonymer Benutzer erstellt werden kann (für den Besuch der Plattform ohne sich eingeloggt zu haben). Er setzt beim anonymen Benutzer zusätzlich `:confirm => true`, sonst würde er Constraints verletzen.
 
 # Datenbank anlegen
 Für die Production-Umgebung (Ruby on Rails unterscheidet u. a. zwischen Development- und Production-Umgebung) nutzen wir den MySQL-Adapter für ActiveRecord. Dazu legen wir eine leere Datenbank an und den Benutzer **escience**, der alle Rechte für diese Datenbank besitzt. Das root-Passwort ist, wenn nicht anders vergeben, **test**.
